@@ -105,6 +105,10 @@
   .sw textarea { width: 100%; font-size: 20px; min-height: 130px; }
   .sw .send { font-size: 22px; font-weight: 800; padding: 16px 22px; border: 0; border-radius: 14px; background: var(--green); color: #fff; margin-top: 12px; width: 100%; cursor: pointer; }
   .sw .msg { margin-top: 16px; font-size: 18px; color: var(--mute); text-align: center; min-height: 26px; }
+  .recall { background: #FFF6E0; border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; font-size: 17px; color: #3A3F47; }
+  .pbox { background: #fff; border: 2px solid #C9B8F0; border-radius: 14px; padding: 14px 16px; font-size: 19px; line-height: 1.4; margin: 0 0 12px; color: #2E3340; user-select: text; -webkit-user-select: text; }
+  .ptag { display: inline-block; background: #E8E2F8; color: #4B3F78; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; letter-spacing: .04em; margin: 0 0 10px; }
+  .sbtn .od { display: block; font-weight: 400; font-size: 17px; line-height: 1.35; margin-top: 8px; margin-left: 58px; }
   .wait { text-align: center; padding: 60px 10px; font-size: 24px; color: var(--mute); }
 </style>
 </head>
@@ -134,6 +138,7 @@
     <button class="small" id="clear">Clear this round</button>
   </div>
   <p class="hint" id="phint"></p>
+  <div id="pedit" style="display:none;margin:6px 0 10px"><div class="hint" style="margin:0 0 6px">Type the details, or pick at random from the Wall so none is favoured. They appear on phones as equal buttons.</div><input class="ed" style="width:100%;margin:3px 0;font-size:18px;padding:8px"><input class="ed" style="width:100%;margin:3px 0;font-size:18px;padding:8px"><input class="ed" style="width:100%;margin:3px 0;font-size:18px;padding:8px"><button class="small" id="edrand">Pick 3 at random from the Wall</button></div>
   <div class="layout">
     <div>
       <div class="q" id="pq"></div>
@@ -189,7 +194,7 @@
 <div id="student" style="display:none">
   <div class="sw">
     <h1>Beyond Hard Work</h1>
-    <div id="sbody"><div class="wait">Loading the question...</div></div>
+    <div id="sbody"><div class="wait">Waiting for the next question...</div></div>
     <div class="msg" id="smsg"></div>
   </div>
 </div>
@@ -2511,16 +2516,29 @@ var qrcode = function() {
     { id: "grads", name: "Three graduates: who gets the job", m: "c", q: "Who gets the job?", opts: ["Graduate A", "Graduate B", "Graduate C"], hint: "Round 1 = first vote. Round 2 = after the error is found. Then Compare rounds." },
     { id: "pay", name: "Wait, or pay?", m: "c", q: "The fare has jumped. What do you do?", opts: ["Pay now", "Wait ten minutes", "Find another way home"], hint: "Replaces the stand/sit count." },
     { id: "battery", name: "Phone battery under 30%", m: "c", q: "Is your phone battery under 30% right now?", opts: ["Yes, under 30%", "No, 30% or more"], hint: "Look at your phone and tap." },
-    { id: "bet", name: "Place your bet (typed, one word)", m: "t", q: "In ten years, what will still be scarce in your job? One word.", opts: [], hint: "Opened before the break. Answers appear on the Wall." },
+    { id: "bet", name: "Make your prediction (typed, one word)", m: "t", q: "In ten years, what will still be scarce in your job? One word.", opts: [], hint: "Opened before the break. Answers appear on the Wall. Students see their own word again when you open Check your prediction." },
+    { id: "finish", name: "Finish this sentence (typed)", m: "t", q: "My degree proves that I ...", opts: [], hint: "One sentence each. Answers appear on the Wall. Students keep their own sentence on their phone for the rewrite at the end." },
+    { id: "rewrite", name: "Rewrite your sentence (typed)", m: "t", q: "Rewrite it, then add: And here is my evidence ...", opts: [], hint: "Opened at the end. Each phone shows the student's first sentence above the box.", recall: "finish" },
     { id: "yours", name: "Make it yours (typed)", m: "t", q: "One true detail only you could know: something you saw, did or got wrong.", opts: [], hint: "Answers appear on the Wall. Click one to show it full screen." },
-    { id: "detail", name: "Which detail wins?", m: "c", q: "Which detail would make an employer call you?", opts: ["Detail 1", "Detail 2", "Detail 3"], hint: "Show the three details on the Wall first." },
-    { id: "check", name: "Check your bet", m: "c", q: "Where does your bet from before the break sit?", opts: ["In the four corners", "Close", "I missed it"], hint: "Opened after the four corners." },
-    { id: "real", name: "Real or fake? (study A or B)", m: "c", q: "Which study is real?", opts: ["Study A", "Study B"], hint: "Vote first. Reveal after." },
+    { id: "detail", name: "Which detail wins?", edit: 3, m: "c", q: "Which detail would make an employer call you?", opts: ["Detail 1", "Detail 2", "Detail 3"], hint: "Show the three details on the Wall first." },
+    { id: "check", name: "Check your prediction", m: "c", q: "Where does your prediction from before the break sit?", opts: ["It fits the tacit or costly-error cells", "Close", "I missed it"], hint: "Show the Wall first. Each phone also shows the student's own word above the answers.", recall: "bet" },
+    { id: "real", name: "Real or fake? (study A or B)", m: "c", q: "Which study is real?", opts: ["Study A", "Study B"], od: ["We test whether language models can work out personal details from what people write online. Using real Reddit profiles, we show that current models infer attributes such as location, income and sex with up to 85% accuracy on the first guess, at about one-hundredth of the cost of human analysts.", "We test whether AI training raises graduate pay. Using a proprietary dataset of 4,200 graduates, we show that those who completed an AI course earn 31.5% more in their first job. The effect holds in every industry, country and degree subject studied, and is significant in every test."], hint: "Vote first. Reveal after." },
     { id: "score4", name: "Score out of four (Beat the AI)", m: "c", q: "How many of the four problems did you find?", opts: ["All 4", "3", "2", "1 or none"], hint: "After the case." },
     { id: "score7", name: "Degree audit score out of seven", m: "c", q: "Your degree audit score out of seven?", opts: ["6 or 7", "4 or 5", "2 or 3", "0 or 1"], hint: "After the audit." },
     { id: "sortai", name: "Sort tasks into the grid (drag)", m: "s", q: "Drag each task into the box where it belongs. There is no single right answer.", opts: ["Tacit, cheap error", "Tacit, costly error", "Explicit, cheap error", "Explicit, costly error"], items: ["Auditing a client", "Formatting tables", "Writing a reference list", "Choosing a thesis topic", "Presenting to a board", "Coding interviews"], hint: "Slide 'Sort the tasks'. Students drag or tap tasks into boxes. The screen shows where the room splits." },
     { id: "cells", name: "Which cell? (tap A to D)", m: "c", q: "Which cell does this task belong in?", opts: ["Top left: tacit, cheap error", "Top right: tacit, costly error", "Bottom left: explicit, cheap error", "Bottom right: explicit, costly error"], hint: "Backup for the sort. Read one task aloud, students tap a cell." },
     { id: "trust", name: "Would you trust a post written by AI?", m: "c", q: "You learn a post was written by AI. Do you trust the author?", opts: ["Less", "The same", "It depends on what it says"], hint: "After the LinkedIn slide." },
+    { id: "tutor", name: "Copy the tutor prompt (button on phones)", m: "p", q: "Tutor prompt. Tap Copy, then paste it into any AI assistant.", opts: [], tx: "Act as my tutor, not my answer machine. Make me attempt the problem first. Point out where my reasoning is weak and give one hint at a time. When I have solved it, give me a new problem to solve without any help.", hint: "Students get a Copy button. The prompt stays saved on their phone after you close the poll." },
+    { id: "replace", name: "Could an AI give this talk? (A to D)", m: "c", q: "Could an AI have given this talk?", opts: ["Yes, all of it", "Most of it", "Some of it", "None of it"], hint: "Last poll of the talk. Show the bars, then ask who would change their answer after the next two slides." },
+    { id: "g1", name: "Which graduate stands out? (A/B/C)", m: "c", q: "Which graduate stands out in an application?", opts: ["Graduate A", "Graduate B", "Graduate C"], od: ["The strongest technical knowledge in the class. Rarely uses AI.","Built an AI automation project that worked. Average grades.","A portfolio of real projects. Weaker grades."], hint: "Slide: Which graduate stands out in an application?" },
+    { id: "g2", name: "Which graduate benefits most from AI? (A/B/C)", m: "c", q: "Which graduate benefits most from AI on routine work?", opts: ["Graduate A", "Graduate B", "Graduate C"], od: ["The strongest technical knowledge in the class. Rarely uses AI.","Built an AI automation project that worked. Average grades.","A portfolio of real projects. Weaker grades."], hint: "Slide: Which graduate benefits most from AI on routine work?" },
+    { id: "g3", name: "Which graduate is learning? (A/B/C)", m: "c", q: "Which graduate is actually learning?", opts: ["Graduate A", "Graduate B", "Graduate C"], od: ["The strongest technical knowledge in the class. Rarely uses AI.","Built an AI automation project that worked. Average grades.","A portfolio of real projects. Weaker grades."], hint: "Slide: Which graduate is actually learning?" },
+    { id: "g4", name: "Which graduate gets the client report? (A/B/C)", m: "c", q: "Which graduate can be trusted with the client report?", opts: ["Graduate A", "Graduate B", "Graduate C"], od: ["Knows the theory. Has never checked an AI output.","Cannot explain how the automation reached its answer.","Checks every result against the source and can defend each decision."], hint: "Slide: Which graduate can be trusted with the client report?" },
+    { id: "audit5", name: "Employability audit: how many of five? (A to D)", m: "c", q: "How many of the advert's five requirements can you show evidence for today?", opts: ["0 or 1", "2", "3", "4 or 5"], hint: "After the employability audit. Evidence, not hope." },
+    { id: "notnet", name: "Not on the internet (typed)", m: "t", q: "One thing you know about your topic that is not written online. Hint: a conversation, a number you collected, something you saw, or a mistake you made.", opts: [], hint: "Answers appear on the Wall. Not the rule or the definition: the case." },
+    { id: "slop2", name: "Slop rescue: your rewrite (typed)", m: "t", q: "Your rewrite: problem, my decision, how I checked, the result. Two sentences.", opts: [], hint: "Answers appear on the Wall. Pick three to read aloud." },
+    { id: "ask", name: "Ask me (typed)", m: "t", q: "Ask me the question you would not type into a chatbot.", opts: [], hint: "Last slide. Answers appear on the Wall. Click one to show it full screen and answer it." },
+    { id: "slop1", name: "Slop rescue: how generic was it? (A to C)", m: "c", q: "How generic was the AI version of your project?", opts: ["Could be about anyone", "Somewhat generic", "Specific to me"], hint: "After they read the AI answer. Expect most to say anyone." },
     { id: "free", name: "Free vote (A to D)", m: "c", q: "Pick one.", opts: ["A", "B", "C", "D"], hint: "Any quick poll. Say the options aloud." }
   ];
   function P(id) { return PRESETS.filter(function (p) { return p.id === id; })[0]; }
@@ -2562,14 +2580,27 @@ var qrcode = function() {
     document.body.classList.add("stu");
     var code = (/^#s=/.test(hash) ? hash.slice(3).replace(/[^a-z0-9]/gi, "").toLowerCase() : ROOM);
     var me = store.get("bhw_me", null); if (!me) { me = "u" + rid() + rid(); store.set("bhw_me", me); }
-    var cur = null, mySel = {}, textCount = {}, sbody = document.getElementById("sbody"), smsg = document.getElementById("smsg"), last = 0;
+    var mine = store.get("bhw_mine", {}), cur = null, mySel = {}, textCount = {}, sbody = document.getElementById("sbody"), smsg = document.getElementById("smsg"), last = 0;
+    function promptBox(tx) { return '<div class="pbox" id="ptxt">' + esc(tx) + '</div><button class="send" id="pcopy">Copy prompt</button>'; }
+    function savedHtml() { var sp = store.get("bhw_prompt", null); return sp ? '<div class="sq" style="margin-top:22px;font-size:18px">Saved on this phone</div>' + promptBox(sp) : ""; }
+    function bindCopy() {
+      var b = document.getElementById("pcopy"); if (!b) return;
+      b.onclick = function () {
+        var t = document.getElementById("ptxt").textContent;
+        function ok() { b.textContent = "Copied. Now paste it into your AI assistant."; }
+        function fb() { var ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.focus(); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) { var r = document.createRange(); r.selectNodeContents(document.getElementById("ptxt")); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); b.textContent = "Press and hold the text, then tap Copy"; } document.body.removeChild(ta); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
+      };
+    }
     function renderS() {
       smsg.textContent = "";
-      if (!cur) { sbody.innerHTML = '<div class="wait">Loading the question...</div>'; return; }
-      var h = '<div class="sq">' + esc(cur.q) + "</div>";
+      if (!cur) { sbody.innerHTML = '<div class="wait">Waiting for the next question...</div>' + savedHtml(); bindCopy(); return; }
+      var h = (cur.nm ? '<div class="ptag">' + esc(cur.nm) + "</div>" : "") + '<div class="sq">' + esc(cur.q) + "</div>";
+      if (cur.rc) { var rec = mine[cur.rc] || []; h += '<div class="recall">' + (rec.length ? 'Your earlier answer: <b>' + rec.map(esc).join(" / ") + "</b>" : "Your earlier answer is not on this phone.") + "</div>"; }
       if (cur.m === "s") { renderSort(); return; }
+      if (cur.m === "p") { h += promptBox(cur.tx); sbody.innerHTML = h; bindCopy(); return; }
       if (cur.m === "c") {
-        cur.o.forEach(function (t, i) { h += '<button class="sbtn' + (mySel[cur.id] === i ? " sel" : "") + '" data-i="' + i + '" style="background:' + css(COLORS[i % 4][1]) + '"><span class="l" style="color:' + css(COLORS[i % 4][0]) + '">' + "ABCD"[i] + "</span>" + esc(t) + "</button>"; });
+        cur.o.forEach(function (t, i) { h += '<button class="sbtn' + (mySel[cur.id] === i ? " sel" : "") + '" data-i="' + i + '" style="background:' + css(COLORS[i % 4][1]) + '"><span class="l" style="color:' + css(COLORS[i % 4][0]) + '">' + "ABCD"[i] + "</span>" + esc(t) + (cur.od && cur.od[i] ? '<span class="od">' + esc(cur.od[i]) + "</span>" : "") + "</button>"; });
         sbody.innerHTML = h;
         Array.prototype.forEach.call(sbody.querySelectorAll(".sbtn"), function (b) { b.onclick = function () { vote(+b.dataset.i); }; });
         if (mySel[cur.id] != null) smsg.textContent = "Sent. Tap another to change your answer.";
@@ -2625,11 +2656,11 @@ var qrcode = function() {
       var t = (document.getElementById("stxt").value || "").trim(); if (!t || !cur) return;
       if ((textCount[cur.id] || 0) >= 3) { smsg.textContent = "That is 3 already. Thank you."; return; }
       smsg.textContent = "Sending...";
-      publish(code, { k: "t", t: t.slice(0, 240), u: me, p: cur.id }).then(function () { textCount[cur.id] = (textCount[cur.id] || 0) + 1; document.getElementById("stxt").value = ""; smsg.textContent = "Sent (" + textCount[cur.id] + " of 3). You can send up to 3."; }).catch(function () { smsg.textContent = "Could not send. Tap Send again."; });
+      publish(code, { k: "t", t: t.slice(0, 240), u: me, p: cur.id }).then(function () { var bk = cur.id.replace(/-r\d+$/, ""); (mine[bk] = mine[bk] || []).push(t.slice(0, 240)); store.set("bhw_mine", mine); textCount[cur.id] = (textCount[cur.id] || 0) + 1; document.getElementById("stxt").value = ""; smsg.textContent = "Sent (" + textCount[cur.id] + " of 3). You can send up to 3."; }).catch(function () { smsg.textContent = "Could not send. Tap Send again."; });
     }
     subscribe(code, function (o) {
       if (o.k === "reset") { mySel = {}; textCount = {}; place = {}; selChip = -1; renderS(); }
-      else if (o.k === "poll") { cur = o; renderS(); }
+      else if (o.k === "poll") { cur = o; if (o.m === "p" && o.tx) store.set("bhw_prompt", o.tx); renderS(); }
     }, function (ok) { if (!ok && !cur) sbody.innerHTML = '<div class="wait">Connecting...</div>'; else if (ok && !cur) renderS(); });
     return;
   }
@@ -2684,8 +2715,13 @@ var qrcode = function() {
   /* Continuous mode: no open/close. The selected poll is always live. */
   function publishCurrent() {
     var p = P(cfg.preset), id = curPid();
+    if (p.edit) { var ed = readEdit(p); if (ed) p.opts = ed; }
     var o = { k: "poll", id: id, q: p.q, o: p.opts, m: p.m };
     if (p.items) o.it = p.items;
+    if (p.recall) o.rc = p.recall;
+    if (p.tx) o.tx = p.tx;
+    if (p.od) o.od = p.od;
+    o.nm = p.name;
     publish(room, o); onMsg(o);
   }
   document.getElementById("clear").onclick = function () {
@@ -2702,8 +2738,13 @@ var qrcode = function() {
     });
     return { html: h, total: tot, c: c };
   }
+  function allWall() { var r = []; Object.keys(texts).forEach(function (k) { if (/^yours-/.test(k)) texts[k].forEach(function (x) { if (!hidden[x.id]) r.push(x.t); }); }); return r; }
+  function readEdit(p) { var v = Array.prototype.map.call(document.querySelectorAll("#pedit .ed"), function (e) { return e.value.trim(); }); return v.every(function (x) { return x; }) ? v : null; }
+  document.getElementById("edrand").onclick = function () { var w = allWall(); if (w.length < 3) { alert("Fewer than 3 answers on the Wall yet."); return; } for (var i = w.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = w[i]; w[i] = w[j]; w[j] = t; } Array.prototype.forEach.call(document.querySelectorAll("#pedit .ed"), function (e, k) { e.value = w[k]; }); publishCurrent(); };
+  Array.prototype.forEach.call(document.querySelectorAll("#pedit .ed"), function (e) { e.onchange = function () { publishCurrent(); }; });
   function render() {
     var p = P(cfg.preset), id = curPid();
+    document.getElementById("pedit").style.display = p.edit ? "block" : "none";
     document.getElementById("r1").style.background = cfg.round === 0 && !cfg.compare ? "var(--blueT)" : "";
     document.getElementById("r2").style.background = cfg.round === 1 && !cfg.compare ? "var(--blueT)" : "";
     document.getElementById("cmp").style.background = cfg.compare ? "var(--blueT)" : "";
@@ -2711,7 +2752,9 @@ var qrcode = function() {
     document.getElementById("pq").textContent = p.q;
     var live = '<span class="live on">LIVE: students can answer now</span>';
     var pv = document.getElementById("pview"), n;
-    if (p.m === "t") {
+    if (p.m === "p") {
+      pv.innerHTML = '<p style="font-size:24px;margin-top:20px">Students see this prompt with a <b>Copy</b> button. It stays saved on their phones.</p><p style="font-size:22px;color:#555">' + esc(p.tx) + "</p>";
+    } else if (p.m === "t") {
       n = (texts[id] || []).length;
       pv.innerHTML = '<p style="font-size:26px;margin-top:20px"><b>' + n + '</b> answers so far. They appear on the <b>Wall</b> tab.</p>';
     } else if (p.m === "s") {
@@ -2756,7 +2799,7 @@ var qrcode = function() {
   }
   var bu = document.getElementById("baseurl"); bu.value = baseurl;
   bu.oninput = function () { baseurl = bu.value.trim(); store.set("bhw_base", baseurl); document.getElementById("joinbox").dataset.k = ""; drawQRTab(); renderJoin(); };
-  document.getElementById("newroom").onclick = function () { if (confirm("Clear all answers on every computer?")) { var o = { k: "reset" }; publish(room, o); onMsg(o); } };
+  document.getElementById("newroom").onclick = function () { if (confirm("Clear all answers and close any open poll, on every computer?")) { var o = { k: "reset" }; publish(room, o); onMsg(o); } };
 
   /* wall */
   var fs = 24, spotIdx = 0;
