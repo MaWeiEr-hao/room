@@ -91,6 +91,16 @@
   .sw .sq { font-size: 28px; font-weight: 800; margin: 6px 0 18px; line-height: 1.25; }
   .sbtn { display: block; width: 100%; text-align: left; font: inherit; font-size: 24px; font-weight: 700; padding: 20px 20px; margin: 12px 0; border: 3px solid transparent; border-radius: 18px; cursor: pointer; color: var(--ink); }
   .sbtn.sel { border-color: var(--ink); }
+  .tray { min-height: 64px; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; margin-bottom: 12px; border: 2px dashed #C9D1D9; border-radius: 16px; }
+  .boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bx { min-height: 120px; padding: 8px; border-radius: 16px; }
+  .bt { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+  .chip { touch-action: none; user-select: none; -webkit-user-select: none; display: inline-block; background: #fff; border: 2px solid #C9D1D9; border-radius: 22px; padding: 10px 14px; font-size: 17px; font-weight: 700; margin: 3px 2px; cursor: grab; }
+  .chip.sel { border-color: var(--ink); background: #FFF8E6; }
+  .chip.ghost { position: fixed; z-index: 99; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .sortkey { font-size: 20px; margin: 6px 0 14px; } .sortkey span { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin: 0 6px 0 14px; vertical-align: -2px; }
+  .srow { margin: 12px 0; } .sl { font-size: 24px; font-weight: 800; margin-bottom: 4px; } .deb { background: #FCE5DF; color: #B5483A; border-radius: 10px; padding: 2px 10px; font-size: 16px; margin-left: 8px; }
+  .sbar { display: flex; height: 42px; border-radius: 10px; overflow: hidden; background: #EEF1F4; } .sbar div { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 18px; }
   .sbtn .l { display: inline-block; width: 44px; height: 44px; line-height: 44px; border-radius: 50%; background: #fff; text-align: center; margin-right: 14px; font-weight: 800; }
   .sw textarea { width: 100%; font-size: 20px; min-height: 130px; }
   .sw .send { font-size: 22px; font-weight: 800; padding: 16px 22px; border: 0; border-radius: 14px; background: var(--green); color: #fff; margin-top: 12px; width: 100%; cursor: pointer; }
@@ -120,7 +130,6 @@
     <select id="preset" style="max-width:520px"></select>
     <button class="small" data-round="0" id="r1">Round 1</button>
     <button class="small" data-round="1" id="r2">Round 2</button>
-    <button class="small" id="openclose" style="background:var(--greenT)">Open poll</button>
     <button class="small" id="cmp">Compare rounds</button>
     <button class="small" id="clear">Clear this round</button>
   </div>
@@ -137,7 +146,7 @@
 </section>
 
 <section class="panel" id="wall">
-  <p class="hint">Open a text question on the Poll tab (marked "typed"). Answers from phones appear here. Click a note to show it full screen. Esc closes. The x hides a note from the screen.</p>
+  <p class="hint">Select a text question on the Poll tab (marked "typed"). Answers from phones appear here. Click a note to show it full screen. Esc closes. The x hides a note from the screen.</p>
   <div class="row">
     <button class="small" id="wallbig">A+</button><button class="small" id="wallsmall">A-</button>
     <input type="text" id="wallin" placeholder="Or type an answer yourself and press Enter" style="flex:1; min-width:300px">
@@ -180,7 +189,7 @@
 <div id="student" style="display:none">
   <div class="sw">
     <h1>Beyond Hard Work</h1>
-    <div id="sbody"><div class="wait">Waiting for the next question...</div></div>
+    <div id="sbody"><div class="wait">Loading the question...</div></div>
     <div class="msg" id="smsg"></div>
   </div>
 </div>
@@ -2509,6 +2518,9 @@ var qrcode = function() {
     { id: "real", name: "Real or fake? (study A or B)", m: "c", q: "Which study is real?", opts: ["Study A", "Study B"], hint: "Vote first. Reveal after." },
     { id: "score4", name: "Score out of four (Beat the AI)", m: "c", q: "How many of the four problems did you find?", opts: ["All 4", "3", "2", "1 or none"], hint: "After the case." },
     { id: "score7", name: "Degree audit score out of seven", m: "c", q: "Your degree audit score out of seven?", opts: ["6 or 7", "4 or 5", "2 or 3", "0 or 1"], hint: "After the audit." },
+    { id: "sortai", name: "Sort tasks into the grid (drag)", m: "s", q: "Drag each task into the box where it belongs. There is no single right answer.", opts: ["Tacit, cheap error", "Tacit, costly error", "Explicit, cheap error", "Explicit, costly error"], items: ["Auditing a client", "Formatting tables", "Writing a reference list", "Choosing a thesis topic", "Presenting to a board", "Coding interviews"], hint: "Slide 'Sort the tasks'. Students drag or tap tasks into boxes. The screen shows where the room splits." },
+    { id: "cells", name: "Which cell? (tap A to D)", m: "c", q: "Which cell does this task belong in?", opts: ["Top left: tacit, cheap error", "Top right: tacit, costly error", "Bottom left: explicit, cheap error", "Bottom right: explicit, costly error"], hint: "Backup for the sort. Read one task aloud, students tap a cell." },
+    { id: "trust", name: "Would you trust a post written by AI?", m: "c", q: "You learn a post was written by AI. Do you trust the author?", opts: ["Less", "The same", "It depends on what it says"], hint: "After the LinkedIn slide." },
     { id: "free", name: "Free vote (A to D)", m: "c", q: "Pick one.", opts: ["A", "B", "C", "D"], hint: "Any quick poll. Say the options aloud." }
   ];
   function P(id) { return PRESETS.filter(function (p) { return p.id === id; })[0]; }
@@ -2553,8 +2565,9 @@ var qrcode = function() {
     var cur = null, mySel = {}, textCount = {}, sbody = document.getElementById("sbody"), smsg = document.getElementById("smsg"), last = 0;
     function renderS() {
       smsg.textContent = "";
-      if (!cur) { sbody.innerHTML = '<div class="wait">Waiting for the next question...</div>'; return; }
+      if (!cur) { sbody.innerHTML = '<div class="wait">Loading the question...</div>'; return; }
       var h = '<div class="sq">' + esc(cur.q) + "</div>";
+      if (cur.m === "s") { renderSort(); return; }
       if (cur.m === "c") {
         cur.o.forEach(function (t, i) { h += '<button class="sbtn' + (mySel[cur.id] === i ? " sel" : "") + '" data-i="' + i + '" style="background:' + css(COLORS[i % 4][1]) + '"><span class="l" style="color:' + css(COLORS[i % 4][0]) + '">' + "ABCD"[i] + "</span>" + esc(t) + "</button>"; });
         sbody.innerHTML = h;
@@ -2566,6 +2579,42 @@ var qrcode = function() {
         document.getElementById("ssend").onclick = sendText;
         var n = textCount[cur.id] || 0; if (n) smsg.textContent = "Sent (" + n + " of 3). You can send up to 3.";
       }
+    }
+    var place = {}, selChip = -1, sendT = null, dragSt = null;
+    function renderSort() {
+      var pl = place[cur.id] = place[cur.id] || cur.it.map(function () { return -1; });
+      var h = '<div class="sq">' + esc(cur.q) + '</div><div class="tray" data-box="-1">';
+      cur.it.forEach(function (t, i) { if (pl[i] < 0) h += '<div class="chip' + (selChip === i ? " sel" : "") + '" data-i="' + i + '">' + esc(t) + "</div>"; });
+      h += '</div><div class="boxes">';
+      cur.o.forEach(function (b, k) {
+        h += '<div class="bx" data-box="' + k + '" style="background:' + css(COLORS[k % 4][1]) + '"><div class="bt" style="color:#3A3F47">' + esc(b) + "</div>";
+        cur.it.forEach(function (t, i) { if (pl[i] === k) h += '<div class="chip in' + (selChip === i ? " sel" : "") + '" data-i="' + i + '">' + esc(t) + "</div>"; });
+        h += "</div>";
+      });
+      h += "</div>";
+      sbody.innerHTML = h;
+      var left = pl.filter(function (x) { return x < 0; }).length;
+      smsg.textContent = left ? "Drag, or tap a task and then a box. " + left + " left." : "All sorted. Move any task to change your mind.";
+      Array.prototype.forEach.call(sbody.querySelectorAll(".chip"), function (c) { c.onpointerdown = function (e) { chipDown(e, c); }; });
+      Array.prototype.forEach.call(sbody.querySelectorAll(".bx,.tray"), function (b) { b.onclick = function () { if (selChip >= 0) { putChip(selChip, +b.dataset.box); } }; });
+    }
+    function putChip(i, k) {
+      var pl = place[cur.id]; pl[i] = k; selChip = -1; renderSort();
+      clearTimeout(sendT); sendT = setTimeout(function () { var id = cur.id, arr = pl.slice(); publish(code, { k: "a", a: arr, u: me, p: id }).then(function () { if (cur && cur.id === id) smsg.textContent = "Sent. Move any task to change it."; }).catch(function () { smsg.textContent = "Could not send. Move a task again to retry."; }); }, 500);
+    }
+    function chipDown(e, c) {
+      e.preventDefault(); var i = +c.dataset.i, sx = e.clientX, sy = e.clientY, ghost = null, moved = false;
+      function mv(ev) {
+        if (!moved && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 10) return;
+        if (!moved) { moved = true; ghost = c.cloneNode(true); ghost.className = "chip ghost"; document.body.appendChild(ghost); c.style.opacity = 0.3; }
+        ghost.style.left = (ev.clientX - 60) + "px"; ghost.style.top = (ev.clientY - 24) + "px";
+      }
+      function up(ev) {
+        document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+        if (ghost) { ghost.style.display = "none"; var el = document.elementFromPoint(ev.clientX, ev.clientY); ghost.remove(); var b = el && el.closest ? el.closest("[data-box]") : null; if (b) putChip(i, +b.dataset.box); else renderSort(); }
+        else { selChip = selChip === i ? -1 : i; renderSort(); }
+      }
+      document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
     }
     function vote(i) {
       if (!cur || Date.now() - last < 700) return; last = Date.now();
@@ -2579,9 +2628,8 @@ var qrcode = function() {
       publish(code, { k: "t", t: t.slice(0, 240), u: me, p: cur.id }).then(function () { textCount[cur.id] = (textCount[cur.id] || 0) + 1; document.getElementById("stxt").value = ""; smsg.textContent = "Sent (" + textCount[cur.id] + " of 3). You can send up to 3."; }).catch(function () { smsg.textContent = "Could not send. Tap Send again."; });
     }
     subscribe(code, function (o) {
-      if (o.k === "reset") { cur = null; mySel = {}; textCount = {}; renderS(); }
+      if (o.k === "reset") { mySel = {}; textCount = {}; place = {}; selChip = -1; renderS(); }
       else if (o.k === "poll") { cur = o; renderS(); }
-      else if (o.k === "close" && cur && cur.id === o.id) { cur = null; renderS(); }
     }, function (ok) { if (!ok && !cur) sbody.innerHTML = '<div class="wait">Connecting...</div>'; else if (ok && !cur) renderS(); });
     return;
   }
@@ -2592,17 +2640,17 @@ var qrcode = function() {
   var baseurl = store.get("bhw_base", "");
   if (!baseurl && /^https?:/.test(location.protocol)) baseurl = location.href.split("#")[0];
   if (!baseurl) baseurl = "https://maweier-hao.github.io/room/";
-  var votes = {}, texts = {}, hidden = store.get("bhw_hidden", {}), manual = store.get("bhw_manual", {});
+  var votes = {}, sorts = {}, texts = {}, hidden = store.get("bhw_hidden", {}), manual = store.get("bhw_manual", {});
   var openId = null, openPoll = null, seen = {}, seq = 0;
   function pid(p, r) { return p + "-r" + (r + 1); }
   function curPid() { return pid(cfg.preset, cfg.round); }
 
   function onMsg(o, mid) {
     if (mid) { if (seen[mid]) return; seen[mid] = 1; }
-    if (o.k === "reset") { votes = {}; texts = {}; openId = null; openPoll = null; manual = {}; store.set("bhw_manual", manual); hidden = {}; store.set("bhw_hidden", hidden); }
+    if (o.k === "reset") { votes = {}; sorts = {}; texts = {}; manual = {}; store.set("bhw_manual", manual); hidden = {}; store.set("bhw_hidden", hidden); }
     else if (o.k === "poll") { openId = o.id; openPoll = o; }
-    else if (o.k === "close") { if (openId === o.id) { openId = null; openPoll = null; } }
     else if (o.k === "v" && typeof o.c === "number" && (o.p || openId)) { var vid = o.p || openId; (votes[vid] = votes[vid] || {})[o.u] = o.c; }
+    else if (o.k === "a" && o.a && o.a.length && (o.p || openId)) { var sid = o.p || openId; (sorts[sid] = sorts[sid] || {})[o.u] = o.a; }
     else if (o.k === "t" && o.t && (o.p || openId)) { var tid = o.p || openId, a = (texts[tid] = texts[tid] || []); if (a.filter(function (x) { return x.u === o.u; }).length < 3) a.push({ id: mid || ("l" + seq), u: o.u, t: String(o.t).slice(0, 240) }); }
     seq++; schedule();
   }
@@ -2628,19 +2676,21 @@ var qrcode = function() {
   var sel = document.getElementById("preset");
   PRESETS.forEach(function (p) { var o = document.createElement("option"); o.value = p.id; o.textContent = p.name; sel.appendChild(o); });
   sel.value = cfg.preset;
-  sel.onchange = function () { cfg.preset = sel.value; cfg.compare = false; save(); render(); };
-  document.getElementById("r1").onclick = function () { cfg.round = 0; cfg.compare = false; save(); render(); };
-  document.getElementById("r2").onclick = function () { cfg.round = 1; cfg.compare = false; save(); render(); };
+  sel.onchange = function () { cfg.preset = sel.value; cfg.compare = false; save(); render(); publishCurrent(); };
+  document.getElementById("r1").onclick = function () { cfg.round = 0; cfg.compare = false; save(); render(); publishCurrent(); };
+  document.getElementById("r2").onclick = function () { cfg.round = 1; cfg.compare = false; save(); render(); publishCurrent(); };
   document.getElementById("cmp").onclick = function () { cfg.compare = !cfg.compare; save(); render(); };
   function save() { store.set("bhw_cfg", cfg); }
-  document.getElementById("openclose").onclick = function () {
+  /* Continuous mode: no open/close. The selected poll is always live. */
+  function publishCurrent() {
     var p = P(cfg.preset), id = curPid();
-    if (openId === id) { publish(room, { k: "close", id: id }); onMsg({ k: "close", id: id }); }
-    else { var o = { k: "poll", id: id, q: p.q, o: p.opts, m: p.m }; publish(room, o); onMsg(o); if (p.m === "t") { /* stay on poll tab */ } }
-  };
+    var o = { k: "poll", id: id, q: p.q, o: p.opts, m: p.m };
+    if (p.items) o.it = p.items;
+    publish(room, o); onMsg(o);
+  }
   document.getElementById("clear").onclick = function () {
     var id = curPid(); if (!confirm("Clear this round's answers on this screen?")) return;
-    delete votes[id]; delete texts[id]; delete manual[id]; store.set("bhw_manual", manual);
+    delete votes[id]; delete sorts[id]; delete texts[id]; delete manual[id]; store.set("bhw_manual", manual);
     render();
   };
 
@@ -2653,19 +2703,30 @@ var qrcode = function() {
     return { html: h, total: tot, c: c };
   }
   function render() {
-    var p = P(cfg.preset), id = curPid(), isOpen = openId === id;
+    var p = P(cfg.preset), id = curPid();
     document.getElementById("r1").style.background = cfg.round === 0 && !cfg.compare ? "var(--blueT)" : "";
     document.getElementById("r2").style.background = cfg.round === 1 && !cfg.compare ? "var(--blueT)" : "";
     document.getElementById("cmp").style.background = cfg.compare ? "var(--blueT)" : "";
-    document.getElementById("openclose").textContent = isOpen ? "Close poll" : "Open poll";
-    document.getElementById("openclose").style.background = isOpen ? "var(--coralT)" : "var(--greenT)";
     document.getElementById("phint").textContent = p.hint;
     document.getElementById("pq").textContent = p.q;
-    var live = isOpen ? '<span class="live on">OPEN: students can answer now</span>' : '<span class="live off">Closed</span>';
+    var live = '<span class="live on">LIVE: students can answer now</span>';
     var pv = document.getElementById("pview"), n;
     if (p.m === "t") {
       n = (texts[id] || []).length;
       pv.innerHTML = '<p style="font-size:26px;margin-top:20px"><b>' + n + '</b> answers so far. They appear on the <b>Wall</b> tab.</p>';
+    } else if (p.m === "s") {
+      var su = sorts[id] || {}, us = Object.keys(su), mat = p.items.map(function () { return p.opts.map(function () { return 0; }); });
+      us.forEach(function (u) { su[u].forEach(function (k, i) { if (mat[i] && k >= 0 && k < p.opts.length) mat[i][k]++; }); });
+      var dis = mat.map(function (r) { var t = r.reduce(function (a, b) { return a + b; }, 0); return t ? 1 - Math.max.apply(null, r) / t : 0; }), mx = Math.max.apply(null, dis), hh = '<div class="sortkey">';
+      p.opts.forEach(function (b, k) { hh += '<span style="background:' + css(COLORS[k % 4][0]) + '"></span>' + esc(b) + " "; });
+      hh += "</div>";
+      p.items.forEach(function (t, i) {
+        var tot = mat[i].reduce(function (a, b) { return a + b; }, 0);
+        hh += '<div class="srow"><div class="sl">' + esc(t) + (mx > 0.2 && dis[i] === mx ? ' <b class="deb">most debated</b>' : "") + '</div><div class="sbar">';
+        mat[i].forEach(function (c, k) { if (c) hh += '<div style="flex:' + c + ';background:' + css(COLORS[k % 4][0]) + '">' + Math.round(100 * c / tot) + "%</div>"; });
+        hh += "</div></div>";
+      });
+      pv.innerHTML = hh + '<p class="total">' + us.length + " students have sorted</p>";
     } else if (cfg.compare) {
       var a = bars(pid(cfg.preset, 0), p), b = bars(pid(cfg.preset, 1), p), h = '<div class="compare"><div><h3>Round 1 (' + a.total + ')</h3>', h2 = '<div><h3>Round 2 (' + b.total + ')</h3>';
       p.opts.forEach(function (t, i) {
@@ -2695,7 +2756,7 @@ var qrcode = function() {
   }
   var bu = document.getElementById("baseurl"); bu.value = baseurl;
   bu.oninput = function () { baseurl = bu.value.trim(); store.set("bhw_base", baseurl); document.getElementById("joinbox").dataset.k = ""; drawQRTab(); renderJoin(); };
-  document.getElementById("newroom").onclick = function () { if (confirm("Clear all answers and close any open poll, on every computer?")) { var o = { k: "reset" }; publish(room, o); onMsg(o); } };
+  document.getElementById("newroom").onclick = function () { if (confirm("Clear all answers on every computer?")) { var o = { k: "reset" }; publish(room, o); onMsg(o); } };
 
   /* wall */
   var fs = 24, spotIdx = 0;
@@ -2743,7 +2804,7 @@ var qrcode = function() {
   function beep() { try { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 660; g.gain.value = 0.15; o.start(); setTimeout(function () { o.stop(); }, 700); } catch (e) {} }
 
 
-  render(); drawQRTab();
+  render(); drawQRTab(); publishCurrent();
 })();
 </script>
 </body>
